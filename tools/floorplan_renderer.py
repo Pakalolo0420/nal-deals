@@ -27,7 +27,7 @@ SPEC FORMAT (plan units = any consistent unit, roughly feet; y grows DOWN)
   "bifolds":[{"wall":"h|v", "at":c, "from":a, "to":b, "side":1|-1, "bg":"wet|room"}],
   "sliders":[{"wall":"h|v", "at":c, "from":a, "to":b}],
   "windows":[{"wall":"h|v", "at":c, "from":a, "to":b}],
-  "openings_a":[{"type":"window|slider", "line":[x1,y1,x2,y2]}],   # window or sliding door on an ANGLED wall segment
+  "openings_a":[{"type":"window|slider|door", "line":[x1,y1,x2,y2]}],   # window, sliding or hinged door on an ANGLED wall segment (door: "swing" 1|-1, "hand" left|right)
   "entry":  {"at":[x,y], "dir":"s|n|e|w"},   # pink arrow pointing INTO the unit, placed outside the wall
   "labels": [[x, y, "Text", size], ...],     # size 15-34; use "\n" for 2 lines; "Cl." for small closets
   "sizes":  [[x, y, "~18' × 11'"], ...],     # approximate room size under a label (small grey text); put y ~70 plan units below the label
@@ -231,7 +231,16 @@ def render_svg(spec):
         x1, y1, x2, y2 = op["line"]; L_ = math.hypot(x2 - x1, y2 - y1); ux, uy = (x2 - x1) / L_, (y2 - y1) / L_; nx, ny = -uy, ux
         a, b = P(x1, y1); c, d = P(x2, y2)
         o.append(f'<line x1="{a:.1f}" y1="{b:.1f}" x2="{c:.1f}" y2="{d:.1f}" stroke="{ROOM}" stroke-width="12"/>')
-        if op.get("type") == "window":
+        if op.get("type") == "door":
+            # hinged at the first point of "line" (hand "right": at the second), swing 1 = toward the line's (-uy, ux) side
+            k_ = op.get("swing", 1); r_ = L_ * s
+            if op.get("hand") == "right": h_, f_ = (c, d), (a, b)
+            else: h_, f_ = (a, b), (c, d)
+            ex, ey = h_[0] + nx * k_ * r_, h_[1] + ny * k_ * r_
+            sweep = 1 if (k_ > 0) != (op.get("hand") == "right") else 0
+            o.append(f'<line x1="{h_[0]:.1f}" y1="{h_[1]:.1f}" x2="{ex:.1f}" y2="{ey:.1f}" stroke="{INK}" stroke-width="3"/>')
+            o.append(f'<path d="M{f_[0]:.1f},{f_[1]:.1f} A{r_:.1f},{r_:.1f} 0 0 {sweep} {ex:.1f},{ey:.1f}" fill="none" stroke="{INK}" stroke-width="2" stroke-dasharray="6 5"/>')
+        elif op.get("type") == "window":
             for off in (-4, 0, 4):
                 o.append(f'<line x1="{a+nx*off:.1f}" y1="{b+ny*off:.1f}" x2="{c+nx*off:.1f}" y2="{d+ny*off:.1f}" stroke="{INK}" stroke-width="1.6"/>')
         else:
@@ -291,7 +300,7 @@ def render_svg(spec):
         o.append(f'<text x="{px:.1f}" y="{py+6:.1f}" font-family="Manrope" font-weight="500" font-size="17" fill="{MUTED}" text-anchor="middle">{esc(tx)}</text>')
 
     # 6 notes (Manrope + charcoal pointers with a pink dot) in the side margins
-    lx_, _ = P(x0, 0); rx_, _ = P(x1, 0)
+    bx0_, _, bx1_, _ = bbox(spec); lx_, _ = P(bx0_, 0); rx_, _ = P(bx1_, 0)   # fresh box: x0/x1 are reused by the angled openings above
     for n in notes:
         side = n.get("side", "right"); lines = n["text"].split("\n")
         tx = lx_ - 22 if side == "left" else rx_ + 26; anchor = "end" if side == "left" else "start"
