@@ -45,10 +45,10 @@ SPEC FORMAT (plan units = any consistent unit; y grows DOWN)
 STYLE RULES (never break):
 - No community name, logo, address or unit number, and never copy dimension text from the community image. Title stays like "1 Bed · 1 Bath"; sub stays "About N sq ft".
 - Approximate room sizes go only in "sizes" ("~W' × L'", whole feet, under bedrooms, living, balcony and walk-in closets), worked out from the drawing's own scale: feet per plan unit = sqrt(Sq Ft / interior area of the drawn plan in plan units, balcony excluded).
-- Furniture guides on every drawing, to true scale: units per inch = 1 / (feet per plan unit) / 12. King 76" × 80", Queen 60" × 80", Full 54" × 75", Sectional 112" × 84" (L), Couch 84" × 36", Dining table 42" round (4 chair pads as pillows), Desk 60" × 24" with chair, Recliner 35" × 38". Main bedroom gets KING if it fits with ~24" clear on the walk sides, else QUEEN; other bedrooms QUEEN (FULL if tight); studio sleeping area QUEEN (FULL if tight). Living gets a SECTIONAL if it truly fits, else a COUCH. DINING TABLE only where there is a clear dining area. Headboard against a solid wall, not a window or door. Keep pieces clear of door swings, fixtures, walking paths and room labels.
+- Furniture guides on every drawing, to true scale: units per inch = 1 / (feet per plan unit) / 12. King 76" × 80", Queen 60" × 80", Full 54" × 75", Sectional 112" × 84" (L), Couch 84" × 36", Dining table 42" round (4 chair pads as pillows), Desk 60" × 24" with chair, Recliner 35" × 38". Main bedroom gets KING if it fits with ~24" clear on the walk sides, else QUEEN; other bedrooms QUEEN (FULL if tight); studio sleeping area QUEEN (FULL if tight). Living gets a SECTIONAL if it truly fits, else a COUCH. DINING TABLE only where there is a clear dining area of its own; floor squeezed between an island and the seating is not one. Headboard against a solid wall, not a window or door. Keep pieces clear of door swings, fixtures, walking paths and room labels.
 - When unsure what a space is, use a neutral label (Cl., Utility, Mech.).
 - Notes (0-3) are short facts in the side margins. Only keep notes that were already there or that Andres asks for. Never invent a feature.
-- No label overlapping a wall, door swing, fixture, furniture or another label; every label inside its room; room labels size 15-34 (small closets "Cl." 15-18).
+- No label overlapping a wall, door swing, fixture, furniture or another label; the label and dims of a piece less than 40" deep go beside it, not on it; every label inside its room; room labels size 15-34 (small closets "Cl." 15-18).
 
 STANDING DRAWING RULES (learned from Andres's earlier fixes; where one differs from a style rule above, the standing rule wins):
 - Inset beds in "furniture" only about 8 plan units from their headboard wall (just clear of the wall line, moving "pillows", "lines" and "at" with the bed), while a SECTIONAL or SOFA keeps the larger ~15 plan-unit gap from the walls behind it.
@@ -76,12 +76,11 @@ Go around Image 1 one space at a time: entry, kitchen, living and dining, each b
 - Walls: same shape and corners, angled walls angled, openings open where Image 1 has no wall, similar proportions to the neighboring rooms.
 - Every other door: same wall, same position, same kind (hinged, pair, bifold, sliding), swings into the same room, hinged on the same side.
 - Kitchen: a peninsula joined to the counters is not an island; counters run as far as Image 1 shows; fridge, range and sink in the right places.
-- Baths and closets: tub or shower, toilet, vanity, washer/dryer on the right walls; every closet present.
+- Baths and closets: tub or shower, toilet, vanity, washer/dryer on the right walls; every closet present. Every full bath has a tub or shower: never delete a fixture because Image 1 is hard to read; move it only to a wall where Image 1 has room for it.
 - Windows and balcony: right wall and length; balcony outline and its door.
 - Bed: headboard on the same wall as Image 1's bed when it shows one. Seating on the side Image 1 shows it. Every piece at true scale with room to walk past.
-Fix real differences. Do not redraw what already matches, do not chase differences smaller than about half a foot, and leave alone anything Andres's request asked for even if Image 1 differs. If Image 1 is too small or unclear to be sure, keep the drawing as it is. Do not guess.
+Fix real differences. Do not redraw what already matches, do not chase differences smaller than about half a foot, and leave alone anything Andres's request asked for even if Image 1 differs. If Image 1 is too small or unclear to be sure, keep the drawing as it is; do not guess. Nobody reads your check lines, so never leave a question there.
 When you move a wall, move everything that belongs to it: doors, windows, fixtures, labels, sizes and the rooms on both sides.
-
 
 Check, looking closely at both images:
 1. Was Andres's fix applied fully and correctly?
