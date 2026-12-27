@@ -12,8 +12,11 @@ SPEC FORMAT (plan units = any consistent unit, roughly feet; y grows DOWN)
   "open":  [[[x,y],...], ...],          # open living polygons (living/kitchen/dining/hall), any shape incl. angles
   "rooms": [{"poly":[[x,y],...] | "rect":[x0,y0,x1,y1], "kind":"room|wet|outdoor"}],
            # room = bedrooms/dens (white), wet = baths/closets/utility (gray), outdoor = balcony/patio (light gray, dashed)
+  "ground": [{"rect":[x0,y0,x1,y1] | "poly":[[x,y],...], "label":"Gravel", "at":[x,y]}],
+           # gravel, turf or planted parts of a balcony/patio: drawn with a pebble texture; furniture goes only on the paved part
   "walls": [[x0,y0,x1,y1], ...],        # extra interior wall lines (6px)
   "fixtures": [{"type": T, "rect":[x0,y0,x1,y1], "wall":"n|e|s|w"}],
+           # an island or counter may carry "poly" (with its bounding "rect") when it is angled
            # T: counter, island, fridge, sink, range, tub, shower, toilet, vanity, wh (water heater), wd (washer/dryer), rod
            # "wall" = which side is against the wall (toilet tank, vanity basin offset)
   "doors":  [{"hinge":[x,y], "len":L, "wall":"h|v", "swing":1|-1, "hand":"left|right", "bg":"room|wet"}],
@@ -109,6 +112,20 @@ def render_svg(spec):
     for r in spec.get("rooms", []):
         pts = r["poly"] if "poly" in r else [(r["rect"][0], r["rect"][1]), (r["rect"][2], r["rect"][1]), (r["rect"][2], r["rect"][3]), (r["rect"][0], r["rect"][3])]
         poly_svg(pts, bgc.get(r.get("kind", "room"), ROOM), dash=r.get("kind") == "outdoor")
+    # 1b ground: gravel, turf or planted parts of an outdoor area (pebble texture)
+    grounds = spec.get("ground", [])
+    if grounds:
+        peb = [(8,7,5,3.6,20),(22,5,4.4,3.4,-25),(35,9,5,3.8,10),(4,20,4,3.2,-15),(16,18,5.2,4,35),(29,21,4.6,3.4,-10),(40,23,3.8,3,30),(9,32,5,3.6,-30),(22,33,4.4,3.6,15),(35,35,5,3.6,-20)]
+        o.append('<defs><pattern id="gravel" width="44" height="41" patternUnits="userSpaceOnUse"><rect width="44" height="41" fill="#D9D5D1"/>' + "".join(f'<ellipse cx="{a}" cy="{b}" rx="{c}" ry="{d}" transform="rotate({e} {a} {b})" fill="{BG}" stroke="#A19C98" stroke-width="1"/>' for a, b, c, d, e in peb) + '</pattern></defs>')
+        for g in grounds:
+            q = g.get("rect"); pts = g["poly"] if "poly" in g else [(q[0], q[1]), (q[2], q[1]), (q[2], q[3]), (q[0], q[3])]
+            d = " ".join("%.1f,%.1f" % P(x, y) for x, y in pts)
+            o.append(f'<polygon points="{d}" fill="url(#gravel)" stroke="{MUTED}" stroke-width="2"/>')
+        # wall lines go back on top of the texture
+        for poly in spec.get("open", []): poly_svg(poly, "none")
+        for r in spec.get("rooms", []):
+            q = r.get("rect"); pts = r["poly"] if "poly" in r else [(q[0], q[1]), (q[2], q[1]), (q[2], q[3]), (q[0], q[3])]
+            poly_svg(pts, "none", dash=r.get("kind") == "outdoor")
     for w_ in spec.get("walls", []):
         line(*w_, sw=6)
 
@@ -117,7 +134,8 @@ def render_svg(spec):
         t, r = f["type"], f["rect"]; wall = f.get("wall", "s")
         cx, cy = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2; wdt, hgt = abs(r[2] - r[0]), abs(r[3] - r[1])
         if t in ("counter", "island"):
-            rect(r, WET)
+            if f.get("poly"): poly_svg(f["poly"], WET, sw=3)  # an angled island or counter
+            else: rect(r, WET)
         elif t == "fridge":
             rect(r, ROOM)
         elif t == "sink":
@@ -260,6 +278,12 @@ def render_svg(spec):
         for i, ln in enumerate(lines):
             yy = py + size * 0.35 + (i - (len(lines) - 1) / 2) * size * 1.2
             o.append(f'<text x="{px:.1f}" y="{yy:.1f}" font-family="Manrope" font-weight="700" font-size="{size}" letter-spacing="{size*0.03:.1f}" fill="{INK}" text-anchor="middle">{esc(ln.upper())}</text>')
+
+    for g in grounds:
+        if g.get("label") and g.get("at"):
+            px, py = P(*g["at"]); t = esc(str(g["label"]).upper()); w_ = len(t) * 12 + 22
+            o.append(f'<rect x="{px-w_/2:.1f}" y="{py-14:.1f}" width="{w_}" height="28" rx="14" fill="{BG}"/>')
+            o.append(f'<text x="{px:.1f}" y="{py+5.5:.1f}" font-family="Manrope" font-weight="700" font-size="15" letter-spacing="1" fill="{INK}" text-anchor="middle">{t}</text>')
 
     # 5b approximate room sizes
     for x, y, tx in spec.get("sizes", []):
